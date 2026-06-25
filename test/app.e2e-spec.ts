@@ -300,6 +300,32 @@ describe('AppModule (e2e)', () => {
     });
   });
 
+  describe('(f) tenant isolation (logical row-level security)', () => {
+    it('forbids tenant-a admin from reading tenant-b users (403)', async () => {
+      const token = await login(EMAILS.adminA);
+      await request(httpServer)
+        .get(`/tenants/${ids.tenantBId}/users`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(403);
+    });
+
+    it('forbids tenant-b admin from reading tenant-a users (403)', async () => {
+      const token = await login(EMAILS.adminB);
+      await request(httpServer)
+        .get(`/tenants/${ids.tenantAId}/users`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(403);
+    });
+
+    it('forbids tenant-a admin from reading the tenant-b record (403)', async () => {
+      const token = await login(EMAILS.adminA);
+      await request(httpServer)
+        .get(`/tenants/${ids.tenantBId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(403);
+    });
+  });
+
   describe('(g) SUPERADMIN cross-tenant access', () => {
     it('can list any tenant users (200)', async () => {
       const token = await login(EMAILS.superadmin);
