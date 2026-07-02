@@ -1,6 +1,6 @@
 {
   "name": "nestjs-multitenant-rbac-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Production-ready NestJS boilerplate with multi-tenant architecture, role-based access control (RBAC), JWT authentication with token blacklisting, Redis-backed rate limiting, and logical row-level tenant isolation.",
   "keywords": [
     "nestjs",
