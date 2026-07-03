@@ -248,19 +248,23 @@ validator rejects anything shorter at startup). See
 
 ### 4. Apply the schema and seed data
 
-This repository ships the Prisma schema (`prisma/schema.prisma`) but does **not**
-commit a `prisma/migrations/` history, so provision the database with
-`prisma db push` (it creates the tables directly from the schema):
+This repository ships the Prisma schema (`prisma/schema.prisma`) together with a
+versioned `prisma/migrations/` history, so provision the database by applying
+those migrations:
 
 ```bash
 npm run db:generate  # generate the Prisma Client
-npm run db:push      # prisma db push — sync the schema to the database
+npm run db:migrate   # prisma migrate dev — apply migrations (development)
 npm run db:seed      # idempotent seed (upsert-based)
 ```
 
-> Once you start authoring versioned migrations, switch to
-> `npm run db:migrate` (`prisma migrate dev`) locally and `npm run db:deploy`
-> (`prisma migrate deploy`) in CI/production instead of `db:push`.
+In CI and production, apply the committed migrations non-interactively with
+`npm run db:deploy` (`prisma migrate deploy`) instead of `db:migrate`.
+
+> `npm run db:push` (`prisma db push`) remains available as an alternative for
+> throwaway or prototyping databases where you want to sync the schema directly
+> without recording a migration; it should not be used against environments that
+> track the migration history.
 
 The seed provisions a `platform` tenant with one `SUPERADMIN`, plus `tenant-a`
 and `tenant-b`, each with one `TENANT_ADMIN` and one `USER`. Every seeded
@@ -374,7 +378,7 @@ running against the same Postgres + Redis services used in development.
 
 ```bash
 docker compose up -d          # Postgres + Redis must be running
-npm run db:push               # ensure the schema is present (no migrations are committed)
+npm run db:deploy             # apply the committed migrations to the test database
 npm run test:e2e              # jest --config ./test/jest-e2e.json --runInBand
 ```
 
